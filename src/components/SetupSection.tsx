@@ -123,7 +123,8 @@ export function SetupSection() {
                   value={state.targetPD ?? ''}
                   onChange={(e) => {
                     const v = e.target.valueAsNumber
-                    setTargetPD(Number.isFinite(v) && v > 0 ? v : null)
+                    // Keeping 0 (not null) stops React from wiping the "0" of "0.5" mid-typing.
+                    setTargetPD(Number.isFinite(v) && v >= 0 ? v : null)
                   }}
                   className="w-full [appearance:textfield] bg-transparent text-sm font-semibold tabular-nums placeholder:font-normal placeholder:text-muted-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />

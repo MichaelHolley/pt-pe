@@ -91,7 +91,7 @@ function Planner() {
           optimisticResult={optimistic.teamResult}
           realisticCumulative={realistic.cumulative}
           optimisticCumulative={optimistic.cumulative}
-          targetPD={targetPD}
+          targetPD={targetPD || null}
         />
       </div>
     </div>
