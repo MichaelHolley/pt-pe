@@ -9,6 +9,7 @@ import {
   setOptimisticEfficiency,
   setRealisticEfficiency,
   setStartDate,
+  setTargetPD,
   toggleGlobalBlockedDate,
   usePlanner,
 } from '#/lib/store'
@@ -110,6 +111,26 @@ export function SetupSection() {
               />
             </div>
           </div>
+          <Field label="Target">
+            {(id) => (
+              <label className="flex h-9 cursor-text items-center gap-2 rounded-md border px-3 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
+                <input
+                  id={id}
+                  type="number"
+                  min={0}
+                  step="any"
+                  placeholder="Optional"
+                  value={state.targetPD ?? ''}
+                  onChange={(e) => {
+                    const v = e.target.valueAsNumber
+                    setTargetPD(Number.isFinite(v) && v > 0 ? v : null)
+                  }}
+                  className="w-full [appearance:textfield] bg-transparent text-sm font-semibold tabular-nums placeholder:font-normal placeholder:text-muted-foreground focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <span className="text-sm text-muted-foreground">PD</span>
+              </label>
+            )}
+          </Field>
         </div>
         <WeekCalendar
           startDate={state.startDate}

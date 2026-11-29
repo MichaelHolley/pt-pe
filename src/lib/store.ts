@@ -16,6 +16,7 @@ export const setRealisticEfficiency = (realisticEfficiency: number) =>
   set({ realisticEfficiency })
 export const setOptimisticEfficiency = (optimisticEfficiency: number) =>
   set({ optimisticEfficiency })
+export const setTargetPD = (targetPD: number | null) => set({ targetPD })
 
 export const toggleGlobalBlockedDate = (date: string) =>
   set(({ globalBlockedDates: dates }) => ({
