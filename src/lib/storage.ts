@@ -8,6 +8,7 @@ export interface AppState {
   optimisticEfficiency: number
   globalBlockedDates: string[]
   persons: Person[]
+  targetPD: number | null
 }
 
 const KEY = 'pd-planner'
@@ -33,6 +34,7 @@ const DEFAULT_STATE: AppState = {
   realisticEfficiency: 75,
   optimisticEfficiency: 90,
   globalBlockedDates: [],
+  targetPD: null,
   persons: [
     {
       id: crypto.randomUUID(),

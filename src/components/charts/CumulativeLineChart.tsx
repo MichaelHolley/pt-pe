@@ -4,6 +4,7 @@ import {
   colorLegendItems,
   defineChart,
   lineY,
+  ruleY,
 } from '@tanstack/charts'
 import type { ChartCurve } from '@tanstack/charts'
 import { Chart } from '@tanstack/charts/react'
@@ -23,11 +24,13 @@ const stepAfter: ChartCurve = {
 interface Props {
   realisticCumulative: DailyPD[]
   optimisticCumulative: DailyPD[]
+  targetPD: number | null
 }
 
 export function CumulativeLineChart({
   realisticCumulative,
   optimisticCumulative,
+  targetPD,
 }: Props) {
   const definition = useMemo(() => {
     const labels = realisticCumulative.map((d) => d.date)
@@ -42,11 +45,20 @@ export function CumulativeLineChart({
         strokeWidth: 2,
         strokeDasharray: dashed ? '6 6' : undefined,
       })
+    const maxCumPD = Math.max(
+      realisticCumulative.at(-1)?.cumPD ?? 0,
+      optimisticCumulative.at(-1)?.cumPD ?? 0,
+    )
+    const showTarget = targetPD != null && targetPD <= maxCumPD
 
     return defineChart({
       marks: [
         line('Realistic', realisticCumulative, false),
         line('Optimistic', optimisticCumulative, true),
+        ruleY(showTarget ? [targetPD] : [], {
+          strokeOpacity: 0.6,
+          strokeDasharray: '2 4',
+        }),
       ],
       scales: {
         x: {
@@ -89,7 +101,7 @@ export function CumulativeLineChart({
           ].join('\n'),
       },
     })
-  }, [realisticCumulative, optimisticCumulative])
+  }, [realisticCumulative, optimisticCumulative, targetPD])
 
   return (
     <Chart

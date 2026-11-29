@@ -20,6 +20,7 @@ function Planner() {
     realisticEfficiency,
     optimisticEfficiency,
     globalBlockedDates,
+    targetPD,
   } = usePlanner()
 
   const realistic = useMemo(
@@ -90,6 +91,7 @@ function Planner() {
           optimisticResult={optimistic.teamResult}
           realisticCumulative={realistic.cumulative}
           optimisticCumulative={optimistic.cumulative}
+          targetPD={targetPD || null}
         />
       </div>
     </div>

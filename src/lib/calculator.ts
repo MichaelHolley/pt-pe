@@ -41,6 +41,46 @@ export interface TeamResultWithCumulative {
   cumulative: DailyPD[]
 }
 
+function hoursOn(
+  person: Person,
+  blockedSet: Set<string>,
+  day: Date,
+  iso: string,
+): number {
+  const dow = day.getDay()
+  if (dow < 1 || dow > 5 || blockedSet.has(iso)) return 0
+  return Math.max(0, person.hoursPerDay[dow as keyof HoursPerDay])
+}
+
+const TARGET_HORIZON_DAYS = 730
+
+export function findTargetDate(
+  persons: Person[],
+  startISO: string,
+  targetPD: number,
+  efficiencyPercent: number,
+  globalBlockedDates: string[] = [],
+): string | null {
+  const blockedSets = persons.map(
+    (p) => new Set([...p.blockedDates, ...globalBlockedDates]),
+  )
+  const targetNetHours = targetPD * PD_HOURS
+  let netHours = 0
+
+  const cur = new Date(startISO + 'T00:00:00')
+  for (let i = 0; i < TARGET_HORIZON_DAYS; i++) {
+    const iso = toISO(cur)
+    for (const [j, person] of persons.entries()) {
+      netHours +=
+        hoursOn(person, blockedSets[j], cur, iso) * (efficiencyPercent / 100)
+    }
+    // Epsilon guards against float drift when the target is hit exactly.
+    if (netHours >= targetNetHours - 1e-9) return iso
+    cur.setDate(cur.getDate() + 1)
+  }
+  return null
+}
+
 /**
  * Single-pass calculation that produces both the per-person TeamResult and the
  * daily cumulative PD series. Replaces the previous calcTeamResult +
@@ -54,8 +94,6 @@ export function calcTeamResultWithCumulative(
   efficiencyPercent: number,
   globalBlockedDates: string[] = [],
 ): TeamResultWithCumulative {
-  const globalSet = new Set(globalBlockedDates)
-
   const accumulators = persons.map((person) => ({
     person,
     blockedSet: new Set([...person.blockedDates, ...globalBlockedDates]),
@@ -80,20 +118,16 @@ export function calcTeamResultWithCumulative(
 
     if (dow >= 1 && dow <= 5) weekdaysInRange++
 
-    if (dow >= 1 && dow <= 5 && !globalSet.has(iso)) {
-      let dayHours = 0
-      for (const acc of accumulators) {
-        if (!acc.blockedSet.has(iso)) {
-          const h = acc.person.hoursPerDay[dow as keyof HoursPerDay]
-          if (h > 0) {
-            acc.workingDays++
-            acc.grossHours += h
-            dayHours += h
-          }
-        }
+    let dayHours = 0
+    for (const acc of accumulators) {
+      const h = hoursOn(acc.person, acc.blockedSet, cur, iso)
+      if (h > 0) {
+        acc.workingDays++
+        acc.grossHours += h
+        dayHours += h
       }
-      runningCumPD += (dayHours * (efficiencyPercent / 100)) / PD_HOURS
     }
+    runningCumPD += (dayHours * (efficiencyPercent / 100)) / PD_HOURS
 
     cumulative.push({ date: label, cumPD: parseFloat(runningCumPD.toFixed(2)) })
     cur.setDate(cur.getDate() + 1)

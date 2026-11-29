@@ -1,5 +1,6 @@
 import { ChartsPanel } from '#/components/ChartsPanel'
 import { PersonCoverage } from '#/components/PersonCoverage'
+import { TargetForecast } from '#/components/TargetForecast'
 import type { DailyPD, TeamResult } from '#/lib/calculator'
 import {
   Card,
@@ -15,6 +16,7 @@ interface Props {
   optimisticResult: TeamResult
   realisticCumulative: DailyPD[]
   optimisticCumulative: DailyPD[]
+  targetPD: number | null
 }
 
 function PDStat({
@@ -71,6 +73,8 @@ export function ResultsPanel(props: Props) {
             className="text-optimistic"
           />
         </div>
+
+        {props.targetPD != null && <TargetForecast targetPD={props.targetPD} />}
 
         <PersonCoverage
           realisticResult={realisticResult}

@@ -10,6 +10,7 @@ interface Props {
   optimisticResult: TeamResult
   realisticCumulative: DailyPD[]
   optimisticCumulative: DailyPD[]
+  targetPD: number | null
 }
 
 function ChartTile({
@@ -50,6 +51,7 @@ export function ChartsPanel(props: Props) {
         <CumulativeLineChart
           realisticCumulative={props.realisticCumulative}
           optimisticCumulative={props.optimisticCumulative}
+          targetPD={props.targetPD}
         />
       </ChartTile>
     </div>
