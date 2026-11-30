@@ -48,41 +48,45 @@ export function ResultsPanel(props: Props) {
   const delta = optimisticResult.totalPD - realisticResult.totalPD
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Results</CardTitle>
-        <CardAction className="text-xs text-muted-foreground">
-          1 PD = 8 h
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-6">
-        <div className="grid grid-cols-3 gap-4">
-          <PDStat
-            label="Realistic"
-            value={realisticResult.totalPD.toFixed(2)}
-            className="text-realistic"
-          />
-          <PDStat
-            label="Optimistic"
-            value={optimisticResult.totalPD.toFixed(2)}
-            className="text-optimistic"
-          />
-          <PDStat
-            label="Upside"
-            value={`${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`}
-            className="text-optimistic"
-          />
-        </div>
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Results</CardTitle>
+          <CardAction className="text-xs text-muted-foreground">
+            1 PD = 8 h
+          </CardAction>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-6">
+          <div className="grid grid-cols-3 gap-4">
+            <PDStat
+              label="Realistic"
+              value={realisticResult.totalPD.toFixed(2)}
+              className="text-realistic"
+            />
+            <PDStat
+              label="Optimistic"
+              value={optimisticResult.totalPD.toFixed(2)}
+              className="text-optimistic"
+            />
+            <PDStat
+              label="Upside"
+              value={`${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`}
+              className="text-optimistic"
+            />
+          </div>
 
-        {props.targetPD != null && <TargetForecast targetPD={props.targetPD} />}
+          {props.targetPD != null && (
+            <TargetForecast targetPD={props.targetPD} />
+          )}
 
-        <PersonCoverage
-          realisticResult={realisticResult}
-          optimisticResult={optimisticResult}
-        />
+          <PersonCoverage
+            realisticResult={realisticResult}
+            optimisticResult={optimisticResult}
+          />
+        </CardContent>
+      </Card>
 
-        <ChartsPanel {...props} />
-      </CardContent>
-    </Card>
+      <ChartsPanel {...props} />
+    </div>
   )
 }

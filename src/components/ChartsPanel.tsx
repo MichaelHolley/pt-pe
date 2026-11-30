@@ -2,8 +2,8 @@ import { SectionTitle } from '#/components/SectionTitle'
 import { BarChart } from '#/components/charts/BarChart'
 import { CumulativeLineChart } from '#/components/charts/CumulativeLineChart'
 import { DonutChart } from '#/components/charts/DonutChart'
+import { Card, CardContent } from '#/components/ui/card'
 import type { DailyPD, TeamResult } from '#/lib/calculator'
-import { cn } from '#/lib/utils'
 
 interface Props {
   realisticResult: TeamResult
@@ -13,22 +13,15 @@ interface Props {
   targetPD: number | null
 }
 
-function ChartTile({
+function ChartSection({
   title,
-  className,
   children,
 }: {
   title: string
-  className?: string
   children: React.ReactNode
 }) {
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-2 rounded-xl border bg-muted/50 p-4',
-        className,
-      )}
-    >
+    <div className="flex flex-col gap-2">
       <SectionTitle>{title}</SectionTitle>
       {children}
     </div>
@@ -37,23 +30,32 @@ function ChartTile({
 
 export function ChartsPanel(props: Props) {
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <ChartTile title="PD per Person">
-        <BarChart
-          realisticResult={props.realisticResult}
-          optimisticResult={props.optimisticResult}
-        />
-      </ChartTile>
-      <ChartTile title="Team Share (Realistic)">
-        <DonutChart realisticResult={props.realisticResult} />
-      </ChartTile>
-      <ChartTile title="Cumulative PD over Time" className="col-span-2">
-        <CumulativeLineChart
-          realisticCumulative={props.realisticCumulative}
-          optimisticCumulative={props.optimisticCumulative}
-          targetPD={props.targetPD}
-        />
-      </ChartTile>
-    </div>
+    <>
+      <Card>
+        <CardContent className="grid grid-cols-2 gap-6">
+          <ChartSection title="PD per Person">
+            <BarChart
+              realisticResult={props.realisticResult}
+              optimisticResult={props.optimisticResult}
+            />
+          </ChartSection>
+          <ChartSection title="Team Share (Realistic)">
+            <DonutChart realisticResult={props.realisticResult} />
+          </ChartSection>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent>
+          <ChartSection title="Cumulative PD over Time">
+            <CumulativeLineChart
+              realisticCumulative={props.realisticCumulative}
+              optimisticCumulative={props.optimisticCumulative}
+              targetPD={props.targetPD}
+            />
+          </ChartSection>
+        </CardContent>
+      </Card>
+    </>
   )
 }
