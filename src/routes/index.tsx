@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { Github, Plus } from 'lucide-react'
+import { PlanActions, useSharedPlanFromUrl } from '#/components/PlanActions'
 import { PersonCard } from '#/components/PersonCard'
 import { ResultsPanel } from '#/components/ResultsPanel'
 import { SectionTitle } from '#/components/SectionTitle'
@@ -13,6 +14,8 @@ import { addPerson, usePlanner } from '#/lib/store'
 export const Route = createFileRoute('/')({ ssr: false, component: Planner })
 
 function Planner() {
+  useSharedPlanFromUrl()
+
   const {
     persons,
     startDate,
@@ -56,16 +59,21 @@ function Planner() {
               Estimate achievable person-days for your team
             </p>
           </div>
-          <Button variant="ghost" size="icon" asChild>
-            <a
-              href="https://github.com/MichaelHolley/pt-pe"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="View on GitHub"
-            >
-              <Github className="size-5" />
-            </a>
-          </Button>
+          <div className="flex items-center gap-1">
+            <PlanActions />
+            <div aria-hidden className="mx-1 h-5 w-px bg-border" />
+            <Button variant="ghost" size="icon" asChild>
+              <a
+                href="https://github.com/MichaelHolley/pt-pe"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View on GitHub"
+                title="View on GitHub"
+              >
+                <Github className="size-5" />
+              </a>
+            </Button>
+          </div>
         </header>
 
         <SetupSection />

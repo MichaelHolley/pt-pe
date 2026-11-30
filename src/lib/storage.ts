@@ -51,28 +51,100 @@ const DEFAULT_STATE: AppState = {
   ],
 }
 
-export function loadState(): AppState {
-  if (typeof window === 'undefined') return DEFAULT_STATE
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+const WEEKDAYS = [1, 2, 3, 4, 5] as const
+
+const isNumber = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v)
+
+const isISODate = (v: unknown): v is string =>
+  typeof v === 'string' && ISO_DATE.test(v)
+
+const isISODateList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every(isISODate)
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null
+
+function isPerson(v: unknown): v is Person {
+  if (!isRecord(v) || !isRecord(v.hoursPerDay)) return false
+  const hours = v.hoursPerDay
+
+  return (
+    typeof v.id === 'string' &&
+    typeof v.name === 'string' &&
+    WEEKDAYS.every((day) => isNumber(hours[day])) &&
+    isISODateList(v.blockedDates)
+  )
+}
+
+function isAppState(
+  v: Record<string, unknown>,
+): v is Record<string, unknown> & AppState {
+  return (
+    isISODate(v.startDate) &&
+    isISODate(v.endDate) &&
+    isNumber(v.realisticEfficiency) &&
+    isNumber(v.optimisticEfficiency) &&
+    isISODateList(v.globalBlockedDates) &&
+    (v.targetPD === null || isNumber(v.targetPD)) &&
+    Array.isArray(v.persons) &&
+    v.persons.length > 0 &&
+    v.persons.every(isPerson)
+  )
+}
+
+export function serializeState(state: AppState): string {
+  const stored: StoredState = { ...state, version: STORAGE_VERSION }
+  return JSON.stringify(stored)
+}
+
+export function deserializeState(json: string): AppState | null {
+  let parsed: unknown
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return DEFAULT_STATE
-    const parsed = JSON.parse(raw) as Partial<StoredState>
-    if (parsed.version !== STORAGE_VERSION) {
-      localStorage.removeItem(KEY)
-      return DEFAULT_STATE
-    }
-    if (!Array.isArray(parsed.persons) || parsed.persons.length === 0) {
-      localStorage.removeItem(KEY)
-      return DEFAULT_STATE
-    }
-    return { ...DEFAULT_STATE, ...parsed }
+    parsed = JSON.parse(json)
   } catch {
-    localStorage.removeItem(KEY)
-    return DEFAULT_STATE
+    return null
+  }
+
+  if (!isRecord(parsed) || parsed.version !== STORAGE_VERSION) return null
+
+  const state = { ...DEFAULT_STATE, ...parsed }
+  if (!isAppState(state)) return null
+
+  return {
+    startDate: state.startDate,
+    endDate: state.endDate,
+    realisticEfficiency: state.realisticEfficiency,
+    optimisticEfficiency: state.optimisticEfficiency,
+    globalBlockedDates: state.globalBlockedDates,
+    targetPD: state.targetPD,
+    persons: state.persons.map(({ id, name, hoursPerDay, blockedDates }) => ({
+      id,
+      name,
+      hoursPerDay: {
+        1: hoursPerDay[1],
+        2: hoursPerDay[2],
+        3: hoursPerDay[3],
+        4: hoursPerDay[4],
+        5: hoursPerDay[5],
+      },
+      blockedDates,
+    })),
   }
 }
 
+export function loadState(): AppState {
+  if (typeof window === 'undefined') return DEFAULT_STATE
+
+  const raw = localStorage.getItem(KEY)
+  if (!raw) return DEFAULT_STATE
+
+  const state = deserializeState(raw)
+  if (!state) localStorage.removeItem(KEY)
+  return state ?? DEFAULT_STATE
+}
+
 export function saveState(state: AppState): void {
-  const stored: StoredState = { ...state, version: STORAGE_VERSION }
-  localStorage.setItem(KEY, JSON.stringify(stored))
+  localStorage.setItem(KEY, serializeState(state))
 }
