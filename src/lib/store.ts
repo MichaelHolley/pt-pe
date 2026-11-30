@@ -52,3 +52,5 @@ export const updatePerson = (id: string, patch: Partial<Person>) =>
 
 export const removePerson = (id: string) =>
   set(({ persons }) => ({ persons: persons.filter((p) => p.id !== id) }))
+
+export const replacePlan = (state: AppState) => set(state, true)
